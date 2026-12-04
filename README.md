@@ -150,111 +150,102 @@ The site includes a secure login system with:
 - GitHub Actions — automated builds and deployment to Azure
 
 ## System Architecture
+### Login and Access Control
 ```mermaid
-%%{init: {"theme": "base",}}
-  "themeVariables": {"fontSize": "24px",}
-    "fontFamily": "Arial, sans-serif",
-    "lineColor": "#374151"
-  },
-  "flowchart": {"nodeSpacing": 24,}
-    "rankSpacing": 32,
-    "curve": "linear",
-    "htmlLabels": true
-  }
-}}%%
+flowchart TB
+    USER["User"]
+
+    ACCOUNT["Account<br/>Login, signup, logout"]
+    VIEW["View data"]
+    CHECK{"Logged in?"}
+
+    LOGIN["Return to login"]
+    ACTION{"Requested action"}
+
+    ADD["Add records"]
+    EDIT["Edit or delete records"]
+    ROLE{"Admin?"}
+
+    DENIED["Access denied"]
+    ADMIN["Manage users"]
+
+    DATA[("Congregation data")]
+    USERS[("User accounts")]
+
+    USER --> ACCOUNT
+    USER --> VIEW
+    USER --> CHECK
+
+    ACCOUNT -->|Successful login| CHECK
+    VIEW --> DATA
+
+    CHECK -->|No| LOGIN
+    CHECK -->|Yes| ACTION
+
+    ACTION -->|Add| ADD
+    ACTION -->|Edit or delete| EDIT
+    ACTION -->|Manage users| ROLE
+
+    ADD --> DATA
+    EDIT --> DATA
+
+    ROLE -->|No| DENIED
+    ROLE -->|Yes| ADMIN
+    ADMIN --> USERS
+
+    classDef action fill:#DCEBFF,stroke:#174F84,color:#111111,stroke-width:2px,font-size:26px;
+    classDef decision fill:#FFF2B2,stroke:#6B5200,color:#111111,stroke-width:2px,font-size:26px;
+    classDef database fill:#DDF3E2,stroke:#276738,color:#111111,stroke-width:2px,font-size:26px;
+    classDef denied fill:#FFDADA,stroke:#991B1B,color:#111111,stroke-width:2px,font-size:26px;
+
+    class USER,ACCOUNT,VIEW,LOGIN,ADD,EDIT,ADMIN action;
+    class CHECK,ACTION,ROLE decision;
+    class DATA,USERS database;
+    class DENIED denied;
+```
+### Application Navigation and Data Management
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 40, "rankSpacing": 45, "curve": "linear"}}}%%
 
 flowchart TB
-    USER([User / Database Manager])
+    USER["Washtenaw 2030<br/>Team Member"]
+    HOME["Home"]
 
-    subgraph ROUTES["MAIN FLASK ROUTES"]
-        direction LR
-        AUTH["ACCOUNT<br/>/login · /signup · /logout"]
-        VIEW["VIEW<br/>/congregations · /contacts<br/>/case_studies · /filter_congs"]
-        FORMS["ADD DATA<br/>/forms · /*/add"]
-        EDIT["EDIT / DELETE<br/>/edit_* · /delete_*"]
-        ADMIN["ADMIN USERS<br/>/admin/manage-users"]
-    end
+    CONG["Browse and search<br/>congregations"]
+    CONTACTS["Browse and search<br/>contacts"]
+    CASES["View case studies"]
+    ADD["Add information"]
 
-    subgraph LOGIN_FLOW["LOGIN AND ADMIN FLOW"]
-        direction LR
-        ENTER["Submit email<br/>and password"]
-        LOOKUP["Find user<br/>in users table"]
-        PASSWORD{"Password<br/>correct?"}
-        APPROVED{"Account<br/>approved?"}
-        SESSION["Start session"]
-        PROTECTED{"Protected<br/>route?"}
-        ROLE{"Admin<br/>role?"}
-        DENIED["Return to login"]
-    end
+    PROFILE["View congregation profile<br/>Contacts, facilities, additions,<br/>solar potential, and climate work"]
 
-    subgraph TABLES["MAIN DATABASE TABLES"]
-        direction LR
-        USERS[("users")]
-        CONG[("congregations")]
-        RELATED[("contacts<br/>facilities<br/>additions")]
-        PROGRESS[("solar potential<br/>climate work")]
-        CASES[("case studies")]
-    end
+    EDIT["Edit congregation information"]
+    FORM["Complete data form"]
+    SAVE["Save changes"]
+    UPDATED["View updated<br/>congregation profile"]
 
-    USER --> AUTH
-    USER --> VIEW
-    USER --> FORMS
-    USER --> EDIT
-    USER --> ADMIN
+    USER --> HOME
 
-    AUTH --> ENTER
-    ENTER --> LOOKUP
-    LOOKUP --> USERS
-    USERS --> PASSWORD
-    PASSWORD -->|No| DENIED
-    PASSWORD -->|Yes| APPROVED
-    APPROVED -->|No: pending| DENIED
-    APPROVED -->|Yes| SESSION
+    HOME --> CONG
+    HOME --> CONTACTS
+    HOME --> CASES
+    HOME --> ADD
 
-    FORMS --> PROTECTED
-    EDIT --> PROTECTED
-    ADMIN --> PROTECTED
-    PROTECTED -->|Not logged in| DENIED
-    PROTECTED -->|Logged in| ROLE
-    ROLE -->|Admin route + not admin| DENIED
-    ROLE -->|Allowed| FORMS
-    ROLE -->|Allowed| EDIT
-    ROLE -->|Admin| ADMIN
+    CONG -->|Select congregation| PROFILE
+    PROFILE -->|Choose Edit| EDIT
 
-    VIEW -->|Read| CONG
-    VIEW -->|Read| RELATED
-    VIEW -->|Read| PROGRESS
-    VIEW -->|Read| CASES
+    ADD --> FORM
+    EDIT --> FORM
+    FORM --> SAVE
+    SAVE --> UPDATED
 
-    FORMS -->|Insert| CONG
-    FORMS -->|Insert| RELATED
-    FORMS -->|Insert| PROGRESS
-    FORMS -->|Insert| CASES
-
-    EDIT -->|Update / delete| CONG
-    EDIT -->|Update / delete| RELATED
-    EDIT -->|Update / delete| PROGRESS
-    EDIT -->|Delete| CASES
-
-    ADMIN -->|Approve, create,<br/>reject, or remove| USERS
-
-    CONG ---|congregation_id| RELATED
-    CONG ---|congregation_id| PROGRESS
-    CONG ---|congregation_id| CASES
-
-    classDef person fill:#FFF2B2,stroke:#6B5200,color:#111,stroke-width:3px,font-size:26px;
-    classDef route fill:#DCEBFF,stroke:#174F84,color:#111,stroke-width:3px,font-size:24px;
-    classDef auth fill:#F3E5F5,stroke:#6A1B9A,color:#111,stroke-width:3px,font-size:24px;
-    classDef decision fill:#FFE1A8,stroke:#8A4500,color:#111,stroke-width:3px,font-size:24px;
-    classDef denied fill:#FFDADA,stroke:#991B1B,color:#111,stroke-width:3px,font-size:24px;
-    classDef table fill:#DDF3E2,stroke:#276738,color:#111,stroke-width:3px,font-size:24px;
+    classDef person fill:#FFF2B2,stroke:#6B5200,color:#111111,stroke-width:2px,font-size:26px;
+    classDef page fill:#DCEBFF,stroke:#174F84,color:#111111,stroke-width:2px,font-size:26px;
+    classDef action fill:#FFE1A8,stroke:#8A4500,color:#111111,stroke-width:2px,font-size:26px;
 
     class USER person;
-    class AUTH,VIEW,FORMS,EDIT,ADMIN route;
-    class ENTER,LOOKUP,SESSION auth;
-    class PASSWORD,APPROVED,PROTECTED,ROLE decision;
-    class DENIED denied;
-    class USERS,CONG,RELATED,PROGRESS,CASES table;
+    class HOME,CONG,CONTACTS,CASES,PROFILE,UPDATED page;
+    class ADD,EDIT,FORM,SAVE action;
+
 ```
 
 ## Installation

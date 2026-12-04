@@ -1,0 +1,50 @@
+flowchart TB
+    USER["User"]
+
+    ACCOUNT["Account<br/>Login, signup, logout"]
+    VIEW["View data"]
+    CHECK{"Logged in?"}
+
+    LOGIN["Return to login"]
+    ACTION{"Requested action"}
+
+    ADD["Add records"]
+    EDIT["Edit or delete records"]
+    ROLE{"Admin?"}
+
+    DENIED["Access denied"]
+    ADMIN["Manage users"]
+
+    DATA[("Congregation data")]
+    USERS[("User accounts")]
+
+    USER --> ACCOUNT
+    USER --> VIEW
+    USER --> CHECK
+
+    ACCOUNT -->|Successful login| CHECK
+    VIEW --> DATA
+
+    CHECK -->|No| LOGIN
+    CHECK -->|Yes| ACTION
+
+    ACTION -->|Add| ADD
+    ACTION -->|Edit or delete| EDIT
+    ACTION -->|Manage users| ROLE
+
+    ADD --> DATA
+    EDIT --> DATA
+
+    ROLE -->|No| DENIED
+    ROLE -->|Yes| ADMIN
+    ADMIN --> USERS
+
+    classDef action fill:#DCEBFF,stroke:#174F84,color:#111111,stroke-width:2px,font-size:26px;
+    classDef decision fill:#FFF2B2,stroke:#6B5200,color:#111111,stroke-width:2px,font-size:26px;
+    classDef database fill:#DDF3E2,stroke:#276738,color:#111111,stroke-width:2px,font-size:26px;
+    classDef denied fill:#FFDADA,stroke:#991B1B,color:#111111,stroke-width:2px,font-size:26px;
+
+    class USER,ACCOUNT,VIEW,LOGIN,ADD,EDIT,ADMIN action;
+    class CHECK,ACTION,ROLE decision;
+    class DATA,USERS database;
+    class DENIED denied;
